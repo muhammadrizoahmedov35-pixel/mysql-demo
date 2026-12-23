@@ -1,0 +1,82 @@
+name: Fix Oceanus
+
+on:
+  push:
+    branches: [oceanus]
+    paths:
+      - '.github/workflows/fix-oceanus.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: github.ref == 'refs/heads/oceanus'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix SQL limits
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          changes = {
+              "api/messages.js": [
+                  ("LIMIT ?", "LIMIT 50"),
+                  ("GET_SQL, [50]", "GET_SQL, []")
+              ],
+              "api/interactions.js": [
+                  ("LIMIT ?", "LIMIT 50"),
+                  ("[id,50]", "[id]")
+              ],
+              "api/archive.js": [
+                  ("LIMIT ?", "LIMIT 50"),
+                  ("[50]", "[]")
+              ],
+              "api/oceanus-admin.js": [
+                  ("LIMIT ?", "LIMIT 200"),
+                  ("[200]", "[]")
+              ],
+              "tests/messages.test.js": [
+                  (r"LIMIT \?", "LIMIT 50"),
+                  ("args,[50]", "args,[]")
+              ],
+              "tests/interactions.test.js": [
+                  ("args,[3,50]", "args,[3]")
+              ],
+              "tests/admin.test.js": [
+                  (r"LIMIT \?", "LIMIT 200"),
+                  ("v,[200]", "v,[]")
+              ],
+              "tests/netlify.test.js": [
+                  ("args,[50]", "args,[]")
+              ]
+          }
+
+          for file, replacements in changes.items():
+              p = Path(file)
+              text = p.read_text()
+              for old, new in replacements:
+                  text = text.replace(old, new)
+              p.write_text(text)
+          PY
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Test
+        run: |
+          npm ci
+          npm test
+
+      - name: Save fixes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api tests
+          git commit -m "Fix Oceanus SQL limits"
+          git push origin HEAD:oceanus

@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oceanus 3.0 — Admin</title>
+<link rel="stylesheet" href="/legacy-admin.css">
+</head>
+<body><a class="oceanus-home" href="/">← Oceanus</a> <a class="oceanus-home" href="/oceanus-admin.html">Oceanus maktublari moderatsiyasi</a>
+<main>
+  <header>
+    <div class="shield">🛡️</div>
+    <h1>OCEANUS ADMIN</h1>
+    <p class="status" id="identity">Tekshirilmoqda...</p>
+    <a class="button secondary" href="/messages.html">← Xabarlarga qaytish</a>
+  </header>
+
+  <section id="dashboard" class="hidden">
+    <section class="panel">
+      <h2>📊 Statistika</h2>
+      <p id="stats">Yuklanmoqda...</p>
+      <button id="refresh" class="secondary">🔄 Yangilash</button>
+    </section>
+
+    <section class="panel">
+      <h2>💬 Xabarlarni boshqarish</h2>
+      <div id="messages"></div>
+    </section>
+
+    <section class="panel">
+      <h2>👥 Foydalanuvchilar</h2>
+      <div id="users"></div>
+    </section>
+  </section>
+</main>
+
+<script src="/legacy-admin.js" defer></script>
+</body>
+</html>

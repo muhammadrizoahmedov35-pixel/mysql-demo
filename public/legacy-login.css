@@ -1,0 +1,98 @@
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 20%,
+          #30205d, #0b0920 65%, #05040d);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      padding: 30px 24px;
+      border: 1px solid #5a408c;
+      border-radius: 22px;
+      background: rgba(22, 16, 48, .94);
+      box-shadow: 0 0 45px #7c3aed30;
+      text-align: center;
+    }
+
+    .planet {
+      font-size: 58px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #d8b4fe;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      color: #b5a8d0;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border: 1px solid #57457d;
+      border-radius: 12px;
+      background: #17112f;
+      color: white;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: 2px solid #a78bfa;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(
+        135deg, #7c3aed, #a855f7
+      );
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .switch {
+      margin-top: 20px;
+      color: #c4b5fd;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .error {
+      color: #fca5a5;
+      font-size: 14px;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    .hidden { display: none; }
+  
+.shield{font-size:52px}
+.oceanus-home{color:#aee9df;display:inline-block;margin:12px;}

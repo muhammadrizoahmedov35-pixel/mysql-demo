@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oceanus 3.0 — Messages</title>
+<link rel="stylesheet" href="/legacy-messages.css">
+</head>
+<body><a class="oceanus-home" href="/">← Oceanus</a>
+
+<main class="container">
+  <header>
+    <div class="planet">🪐</div>
+    <h1>OCEANUS 3.0</h1>
+    <p class="subtitle">Oceanus’dagi xabarlar ✨</p>
+  </header>
+
+  <section class="panel">
+    <div class="userbar">
+      <div>
+        <div class="status">Sizning akkauntingiz</div>
+        <div class="username" id="myName">Tekshirilmoqda...</div>
+      </div>
+      <div class="buttons">
+        <a href="/admin.html" id="adminLink"
+           class="admin-link hidden">🛡️ Admin</a>
+        <button id="logout" class="secondary">Chiqish</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>✍️ Xabar yozish</h2>
+    <form id="messageForm">
+      <textarea id="messageInput"
+        placeholder="Xabaringizni shu yerga yozing..."
+        maxlength="1000" required></textarea>
+      <button id="sendButton" class="send" type="submit">
+        Xabar yuborish 🚀
+      </button>
+    </form>
+    <p class="status" id="sendStatus" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>🌌 Xabarlar</h2>
+    <div id="messageList">
+      <p class="status">Yuklanmoqda...</p>
+    </div>
+    <button id="refresh" class="secondary">
+      🔄 Yangilash
+    </button>
+  </section>
+</main>
+
+<script src="/legacy-messages.js" defer></script>
+
+</body>
+</html>

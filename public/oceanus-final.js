@@ -34,7 +34,7 @@ async function requestMessages(fetcher=fetch, method='GET', payload=null) {
 let serverLetters=[]; const letters=()=>serverLetters;
 const toast=msg=>{ $('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2500) };
 function seed(i){let n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}
-function makeBottle(i,x,y,real=false,index=0){const b=document.createElement(real?'button':'div');b.className='bottle'+(real?' real':'');if(real){b.type='button';b.setAttribute('aria-label','Suvdagi maktub '+(index+1));b.onclick=()=>showLetter(index)}else b.setAttribute('aria-hidden','true');const s=real?48+seed(i+3)*10:36+seed(i+3)*15;b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');b.style.setProperty('--size',s+'px');b.style.setProperty('--angle',(-80+seed(i+4)*160)+'deg');b.style.setProperty('--tint',i%3===0?'sepia(.8) saturate(1.35) hue-rotate(355deg) brightness(.87)':'none');b.dataset.x=x;b.dataset.y=y;b.dataset.real=real?"1":"0";const pic=new Image();pic.src=sprite;pic.alt='';pic.draggable=false;b.appendChild(pic);$('bottles').appendChild(b)}
+function makeBottle(i,x,y,real=false,index=0,zone="sea",originalReal=false){const b=document.createElement(real?'button':'div');b.className='bottle'+(real?' real':'')+(zone==='shore'?' shore':'');if(real){b.type='button';b.setAttribute('aria-label','Qirg‘oqdagi maktub '+(index+1));b.onclick=()=>showLetter(index)}else b.setAttribute('aria-hidden','true');const s=zone==='shore'?(real?39:31)+(seed(i+3)*5):((real||originalReal)?48+seed(i+3)*10:36+seed(i+3)*15);b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');b.style.setProperty('--size',s+'px');b.style.setProperty('--angle',(zone==='shore'?(-72+seed(i+4)*144):(-80+seed(i+4)*160))+'deg');b.style.setProperty('--tint',i%3===0?'sepia(.8) saturate(1.35) hue-rotate(355deg) brightness(.87)':'none');b.dataset.x=x;b.dataset.y=y;b.dataset.real=real?"1":"0";b.dataset.zone=zone;const pic=new Image();pic.src=sprite;pic.alt='';pic.draggable=false;b.appendChild(pic);$('bottles').appendChild(b)}
 function layoutBottles(total, w=innerWidth,h=innerHeight){
   const count=Math.min(7,Math.max(0,total)), positions=[],rows=Math.ceil(count/2),spacing=Math.min(12,Math.max(9,6500/Math.max(h,1)));
   for(let i=0;i<count;i++){
@@ -58,11 +58,25 @@ function layoutBottles(total, w=innerWidth,h=innerHeight){
   }
   return positions;
 }
-function renderBottles(){
-  $('bottles').replaceChildren();const all=letters(),positions=layoutBottles(all.length);
-  positions.forEach((p,i)=>makeBottle(p.real?100+i:i,p.x,p.y,p.real,p.index));
+function shoreLayout(total,w=innerWidth,h=innerHeight){
+  const n=Math.min(15,Math.max(0,total)), positions=[];
+  const inner=96-100*38/Math.max(w,260);
+  const midOrder=[7,8,6,9,5,10,4,11,3,12,2,13,1,14,0];
+  const msgBySlot=new Map(midOrder.slice(0,n).map((slot,index)=>[slot,index]));
+  for(let i=0;i<15;i++){
+    const x=(i%2===0?94.5:inner);
+    const y=15+i*(62/14);
+    positions.push({x,y,real:msgBySlot.has(i),index:msgBySlot.get(i)??-1});
+  }
+  return positions;
 }
-function showLetter(index){const a=letters();if(!a.length){toast(loaded?"Dengiz hozircha bo‘sh.":"Maktublar hozircha yuklanmadi.");return}current=((index%a.length)+a.length)%a.length;const m=a[current];$('readName').textContent=m.name;$('readText').textContent=m.text;$('readDate').textContent=m.date;if(!$('readDialog').open)$('readDialog').showModal()}
+function renderBottles(){
+  $('bottles').replaceChildren();
+  // The old sea group is untouched visually: fifteen original positions, independent of the database.
+  layoutBottles(2).forEach((p,i)=>makeBottle(p.real?100+i:i,p.x,p.y,false,-1,'sea',p.real));
+  shoreLayout(letters().length).forEach((p,i)=>makeBottle(300+i,p.x,p.y,p.real,p.index,'shore'));
+}
+function showLetter(index){const a=letters();if(!a.length){toast(loaded?"Qirg‘oq hozircha bo‘sh.":"Maktublar hozircha yuklanmadi.");return}current=((index%a.length)+a.length)%a.length;const m=a[current];$('readName').textContent=m.name;$('readText').textContent=m.text;$('readDate').textContent=m.date;if(!$('readDialog').open)$('readDialog').showModal()}
 $('nextLetter').onclick=()=>showLetter(current+1);$('closeRead').onclick=()=>$('readDialog').close();$('write').onclick=()=>$('writeDialog').showModal();$('closeWrite').onclick=()=>$('writeDialog').close();
 function animateLetter(text){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
@@ -76,7 +90,7 @@ async function refreshLetters(quiet=false){
     const rows=await requestMessages();
     if(sequence!==loadSequence)return false;
     serverLetters=rows; loaded=true; renderBottles();
-    $('dataStatus').textContent=rows.length?'Dengizda '+rows.length+' ta maktub.':'Dengiz hozircha bo‘sh.';
+    $('dataStatus').textContent=rows.length?'Qirg‘oqda '+rows.length+' ta maktub.':'Qirg‘oq hozircha bo‘sh.';
     return true;
   }catch(e){
     if(sequence!==loadSequence)return false;
@@ -124,7 +138,7 @@ function bottleMotion(t,cx,cy,w,h){
   let p=u,q=v;for(let i=0;i<2;i++){const f=waveOffset(p,q,t);p=u-f[0];q=v-f[1]}
   let dx=(p-u)/cx*w,dy=(q-v)/cy*h;
   let tilt=Math.sin(v*61+u*32-t*2)*4+Math.sin(v*25+u*18-t*.65)*2;
-  if(el.dataset.real==='1'){
+  if(el.dataset.zone==='shore'){
     // A passing crest makes a readable message bottle bob in place.
     const crest=Math.max(0,Math.sin(v*61+u*32-t*2))**2;
     dx=Math.max(-3,Math.min(3,dx*.14))*crest;
@@ -148,32 +162,47 @@ if(gl)try{
  img.onerror=()=>{canvas.style.display='none'};img.src=seaImage;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();drawWater=null;canvas.style.visibility='hidden'});
 }catch{canvas.style.display='none'}
-// Canvas 2D fallback: draws the very same ocean texture with the same wave field.
+// Smooth software warp: interpolate one continuous displacement grid across each pixel.
 const fallbackCanvas=document.createElement('canvas');fallbackCanvas.setAttribute('aria-hidden','true');
-fallbackCanvas.className='fallback-canvas';
-canvas.after(fallbackCanvas);
-const soft=fallbackCanvas.getContext('2d',{alpha:false}),softImage=new Image();
-let lastSoftDraw=-1000;
+fallbackCanvas.className='fallback-canvas';canvas.after(fallbackCanvas);
+const soft=fallbackCanvas.getContext('2d',{alpha:false,willReadFrequently:true}),softImage=new Image();
+let lastSoftDraw=-1000, softCache=null;
 if(soft){
   softImage.onload=()=>{
     fallbackDraw=(t,cx,cy,w,h)=>{
       if(drawWater){fallbackCanvas.style.visibility='hidden';return}
-      if(t-lastSoftDraw<.045&&fallbackCanvas.style.visibility==='visible')return;
+      if(t-lastSoftDraw<.06&&fallbackCanvas.style.visibility==='visible')return;
       lastSoftDraw=t;
-      const rw=Math.max(1,Math.round(w)),rh=Math.max(1,Math.round(h));
-      if(fallbackCanvas.width!==rw||fallbackCanvas.height!==rh){fallbackCanvas.width=rw;fallbackCanvas.height=rh}
-      const iw=softImage.width,ih=softImage.height,ox=1-cx,oy=(1-cy)*.5;
-      soft.drawImage(softImage,ox*iw,oy*ih,cx*iw,cy*ih,0,0,rw,rh);
-      const cols=12,rows=22;
-      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-        const x=i/cols,y=j/rows,ww=1/cols,hh=1/rows;
-        const u=ox+(x+ww*.5)*cx,v=oy+(y+hh*.5)*cy;
-        const off=waveOffset(u,v,t);
-        const sw=Math.min(iw,ww*cx*iw+2),sh=Math.min(ih,hh*cy*ih+2);
-        const sx=Math.max(0,Math.min(iw-sw,(ox+x*cx+off[0])*iw)),sy=Math.max(0,Math.min(ih-sh,(oy+y*cy+off[1])*ih));
-        soft.drawImage(softImage,sx,sy,sw,sh,x*rw,y*rh,ww*rw+1,hh*rh+1);
-      }
-      fallbackCanvas.style.visibility='visible';
+      const scale=Math.min(1,420/w,740/h),rw=Math.max(2,Math.round(w*scale)),rh=Math.max(2,Math.round(h*scale));
+      try{
+        if(!softCache||softCache.w!==rw||softCache.h!==rh||softCache.cx!==cx||softCache.cy!==cy){
+          fallbackCanvas.width=rw;fallbackCanvas.height=rh;
+          const iw=softImage.width,ih=softImage.height;
+          soft.drawImage(softImage,(1-cx)*iw,(1-cy)*ih/2,cx*iw,cy*ih,0,0,rw,rh);
+          softCache={w:rw,h:rh,cx,cy,source:soft.getImageData(0,0,rw,rh).data,output:soft.createImageData(rw,rh)};
+        }
+        const gridX=24,gridY=40,gW=gridX+1;
+        const gx=new Float32Array(gW*(gridY+1)),gy=new Float32Array(gx.length);
+        for(let j=0;j<=gridY;j++)for(let i=0;i<=gridX;i++){
+          const u=1-cx+i/gridX*cx,v=(1-cy)/2+j/gridY*cy,o=waveOffset(u,v,t),k=j*gW+i;
+          gx[k]=o[0]*rw/cx;gy[k]=o[1]*rh/cy;
+        }
+        const src=softCache.source,out=softCache.output.data;
+        for(let y=0;y<rh;y++){
+          const yf=y/(rh-1)*gridY,j=Math.min(gridY-1,Math.floor(yf)),fy=yf-j;
+          for(let x=0;x<rw;x++){
+            const xf=x/(rw-1)*gridX,i=Math.min(gridX-1,Math.floor(xf)),fx=xf-i,k=j*gW+i;
+            const dx=(gx[k]+(gx[k+1]-gx[k])*fx)*(1-fy)+(gx[k+gW]+(gx[k+gW+1]-gx[k+gW])*fx)*fy;
+            const dy=(gy[k]+(gy[k+1]-gy[k])*fx)*(1-fy)+(gy[k+gW]+(gy[k+gW+1]-gy[k+gW])*fx)*fy;
+            const sx=Math.max(0,Math.min(rw-1,x+dx)),sy=Math.max(0,Math.min(rh-1,y+dy));
+            const ax=Math.floor(sx),ay=Math.floor(sy),bx=Math.min(rw-1,ax+1),by=Math.min(rh-1,ay+1),ux=sx-ax,uy=sy-ay;
+            const p=(y*rw+x)*4,s0=(ay*rw+ax)*4,s1=(ay*rw+bx)*4,s2=(by*rw+ax)*4,s3=(by*rw+bx)*4;
+            for(let c=0;c<3;c++)out[p+c]=(src[s0+c]*(1-ux)+src[s1+c]*ux)*(1-uy)+(src[s2+c]*(1-ux)+src[s3+c]*ux)*uy;
+            out[p+3]=255;
+          }
+        }
+        soft.putImageData(softCache.output,0,0);fallbackCanvas.style.visibility='visible';
+      }catch{fallbackCanvas.style.visibility='hidden';fallbackDraw=null}
     };
     if(!moving)tick(performance.now());
   };

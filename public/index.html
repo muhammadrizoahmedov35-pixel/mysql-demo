@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Oceanus — Tilaklar dengizi</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<body>
+<video class="ocean" id="ocean" autoplay muted loop playsinline preload="metadata" poster="assets/sea.jpg"><source src="assets/sea.mp4" type="video/mp4"></video>
+<div id="floaters" aria-hidden="true"></div>
+<header><a class="brand" href="/">Oceanus<span>〰</span></a><div class="tools"><button id="menuToggle" aria-expanded="false" aria-controls="menu" title="Menyu">☰</button><button id="sound" aria-pressed="false" title="Dengiz ovozi">♪</button><button id="motion" aria-pressed="false" title="Harakatni to‘xtatish">Ⅱ</button></div></header><nav id="menu" hidden><a href="/archive.html">Eski mehmonlar arxivi</a><a href="/login.html">Akkauntga kirish</a><a href="/oceanus-admin.html">Admin paneli</a></nav>
+<main>
+<section class="intro"><h1>Tilaklar dengizi</h1><p>Qirg‘oqdan maktub tanlang.</p><p id="status" role="status"></p><button id="retry" hidden>Qayta urinish</button></section>
+<section class="shore" id="shore" aria-label="Qirg‘oqdagi maktublar" tabindex="0"><div id="letters"></div></section>
+<div class="surf" aria-hidden="true"></div>
+</main>
+<div class="dock"><button class="write" id="write">✎ Maktub yozish</button><footer>© 2026 Oceanus · <a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">Platforma muallifi: KomilovaM ✦</a></footer></div>
+<dialog id="composer"><button class="close" data-close="composer" aria-label="Yopish">×</button><form id="compose"><h2>Maktub yozish</h2><p class="hint">Maktublar hammaga ko‘rinadi. Taxallus ishlating; shaxsiy ma’lumot yozmang.</p><label for="name">Ism yoki taxallus</label><input id="name" maxlength="60" required autocomplete="off"><div id="paperField" hidden><label for="text">Tilagingiz</label><textarea id="text" disabled maxlength="500" rows="7" placeholder="Tilagingizni yozing…" required></textarea><small id="counter">0 / 500</small><button class="primary" type="submit" id="send">Yuborish ↗</button></div><button class="primary" id="continue" type="button">Davom etish</button><p id="composeStatus" role="status"></p></form></dialog>
+<div id="openScene" hidden aria-hidden="true"><div class="open-bottle"><img class="glass-body" src="assets/bottle.png" alt=""><img class="cork" src="assets/bottle.png" alt=""></div></div><dialog id="reader"><button class="close" data-close="reader" aria-label="Yopish">×</button><article class="letter"><h2 id="author"></h2><time id="date"></time><p id="message"></p></article><div id="reactions" class="reactions" aria-label="Reaksiyalar"></div><div class="giftbar"><button id="giftOpen">🎁 Sovg‘a yuborish</button><span id="giftCount"></span></div><h3>Muhokama</h3><div id="comments"></div><form id="commentForm"><label for="commentName">Ism yoki taxallus</label><input id="commentName" required maxlength="60" autocomplete="off"><label for="commentText">Izoh</label><textarea id="commentText" required maxlength="500" rows="2"></textarea><button class="primary">Izoh qoldirish</button></form><p id="readStatus" role="status"></p></dialog>
+<dialog id="giftDialog"><button class="close" data-close="giftDialog" aria-label="Yopish">×</button><h2>Virtual sovg‘alar</h2><p>100 ta bepul sovg‘a</p><div class="gift-grid" id="giftGrid"></div><button id="giftSend" class="primary" disabled>Sovg‘a yuborish</button><p id="giftStatus" role="status"></p></dialog>
+<div id="sendScene" class="send-scene" hidden aria-live="polite"><div class="roll">✦</div><div class="bottle-flight"><img class="glass-body" src="assets/bottle.png" alt=""><img class="cork" src="assets/bottle.png" alt=""></div><p>Maktub dengizga yo‘l oldi…</p><button id="skip">O‘tkazish</button></div>
+<div id="toast" role="status" hidden></div>
+</body></html>

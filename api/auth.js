@@ -1,5 +1,5 @@
 
-import mysql from "mysql2/promise";
+import {legacyConnection, sameOrigin} from "../lib/legacy-db.js";
 import {
   randomBytes,
   scrypt as scryptCallback,
@@ -52,17 +52,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (req.method === "POST" && (!sameOrigin(req) || String(req.headers?.["content-type"] || "").split(";")[0] !== "application/json")) return res.status(403).json({error:"Ruxsat berilmagan so‘rov"});
   let db;
 
   try {
-    db = await mysql.createConnection({
-      host: process.env.DB_HOST,
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      port: 4000,
-      database: "test",
-      ssl: { minVersion: "TLSv1.2" }
-    });
+    db = await legacyConnection();
 
     if (action === "register" && req.method === "POST") {
       const body = req.body || {};
@@ -207,7 +201,7 @@ export default async function handler(req, res) {
     return res.status(404).json({ error: "Not found" });
 
   } catch (error) {
-    console.error("Auth API error:", error);
+    console.error("Auth API error:", error?.code || "DB_ERROR");
     return res.status(500).json({
       error: "Server xatosi"
     });

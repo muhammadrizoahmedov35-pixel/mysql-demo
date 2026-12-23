@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <title>Oceanus 3.0 — Login</title>
+  <link rel="stylesheet" href="/legacy-login.css">
+</head>
+<body><a class="oceanus-home" href="/">← Oceanus</a>
+
+  <main class="card">
+    <div class="planet">🪐</div>
+    <h1>OCEANUS 3.0</h1>
+    <p class="subtitle" id="subtitle">
+      Oceanus’ga xush kelibsiz!
+    </p>
+
+    <form id="form">
+      <div id="nameField" class="hidden">
+        <input
+          id="displayName"
+          placeholder="Ismingiz"
+          maxlength="100"
+          autocomplete="name">
+      </div>
+
+      <input
+        id="username"
+        placeholder="Login (masalan: ali_01)"
+        minlength="3"
+        maxlength="30"
+        pattern="[a-z0-9_]{3,30}"
+        autocomplete="username"
+        required>
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Parol (kamida 12 belgi)"
+        minlength="12"
+        maxlength="128"
+        autocomplete="current-password"
+        required>
+
+      <button id="submit" type="submit">
+        Kirish 🚀
+      </button>
+    </form>
+
+    <p id="error" class="error" role="status"></p>
+
+    <p class="switch" id="switch">
+      Akkauntingiz yo‘qmi? Ro‘yxatdan o‘ting
+    </p>
+  </main>
+
+  <script src="/legacy-login.js" defer></script>
+
+</body>
+</html>

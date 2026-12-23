@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createInteractions} from '../api/interactions.js';
+const token='11111111-2222-4333-8444-555555555555';
+async function run(method,body,execute,query={id:'3'}){const res={setHeader(){},status(n){this.code=n;return this},json(body){this.body=body;return this}};await createInteractions(()=>({execute}))({method,body,query,headers:{'content-type':'application/json'}},res);return res}
+test('comment and reaction parameters are never interpolated',async()=>{for(const body of [{kind:'comment',name:"a' OR 1=1",text:'<script>bad</script>'},{kind:'reaction',visitor:token,reaction:'like'},{kind:'gift',visitor:token,gift:99}]){let call=0;const r=await run('POST',{id:3,...body},async(sql,args)=>{if(!call++){assert.deepEqual(args,[3]);return [[{id:3}]]}assert.ok(sql.includes('?'));assert.equal(args[0],3);assert.ok(!sql.includes('<script>'));return [{}]});assert.equal(r.code,201)}})
+test('out of range gifts and unknown reactions rejected',async()=>{for(const b of [{kind:'gift',visitor:token,gift:100},{kind:'reaction',visitor:token,reaction:'invalid'}]){let calls=0;const r=await run('POST',{id:3,...b},async()=>{calls++;return [[{id:3}]]});assert.equal(r.code,400);assert.equal(calls,1)}})
+test('GET details returns related lists, not visitor tokens',async()=>{const r=await run('GET',null,async(sql,args)=>{assert.equal(args[0],3);if(sql.includes('FROM messages'))return [[{id:3}]];if(sql.includes('FROM comments')){assert.deepEqual(args,[3,50]);return [[{id:1,name:'Mehmon',text:'Salom',created_at:'2026-12-23 10:00:00'}]]}return [[]]});assert.equal(r.code,200);assert.equal(r.body.comments[0].created_at,'2026-12-23T10:00:00Z')})

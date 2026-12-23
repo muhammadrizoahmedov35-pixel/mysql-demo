@@ -1,0 +1,2 @@
+'use strict';
+(async()=>{const list=document.getElementById('archive');try{const r=await fetch('/api/archive',{cache:'no-store'});const rows=await r.json();if(!r.ok)throw new Error(rows.error||'Arxiv ochilmadi');list.replaceChildren();if(!rows.length)list.textContent='Hozircha yozuv yo‘q.';for(const item of rows){const a=document.createElement('article'),name=document.createElement('strong'),date=document.createElement('small');name.textContent=item.name;date.textContent=String(item.created_at||'');a.append(name,date);list.append(a)}}catch(e){list.textContent=e.message}})();

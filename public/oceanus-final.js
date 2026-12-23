@@ -2,13 +2,18 @@
 const $=id=>document.getElementById(id), sprite='./oceanus-bottle.webp', seaImage='./oceanus-sea.jpg';
 let moving=!matchMedia("(prefers-reduced-motion: reduce)").matches, toastTimer, current=0, loaded=false, sending=false, loadSequence=0;
 const API_PATH = '/api/messages';
+const visitorToken=(()=>{try{let v=localStorage.getItem('oceanus-visitor');if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v||'')){v=crypto.randomUUID();localStorage.setItem('oceanus-visitor',v)}return v}catch{try{return crypto.randomUUID()}catch{return null}}})();
+// Statistik identifikator reaksiya identifikatoridan alohida saqlanadi.
+const statsToken=(()=>{try{let v=localStorage.getItem('oceanus-stats-v1');if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v||'')){v=crypto.randomUUID();localStorage.setItem('oceanus-stats-v1',v)}return v}catch{return null}})();
+let trackVisit=true;
+
 async function requestMessages(fetcher=fetch, method='GET', payload=null) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),12000);
   try {
     const response=await fetcher(API_PATH,{
       method, credentials:'same-origin', cache:'no-store', signal:controller.signal,
-      headers:method==='POST'?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},
+      headers:method==='POST'?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json',...(statsToken&&trackVisit?{'X-Oceanus-Visitor':statsToken}:{})},
       ...(payload?{body:JSON.stringify(payload)}:{})
     });
     if(!response.ok) throw new Error('HTTP '+response.status);
@@ -22,6 +27,7 @@ async function requestMessages(fetcher=fetch, method='GET', payload=null) {
       return true;
     }
     const result=await response.json();
+    trackVisit=false;
     const rows=Array.isArray(result)?result:result?.messages;
     if(!Array.isArray(rows))throw new Error('Invalid messages response');
     return rows.filter(m=>m&&typeof m.name==='string'&&typeof m.text==='string').map(m=>{
@@ -34,7 +40,18 @@ async function requestMessages(fetcher=fetch, method='GET', payload=null) {
 let serverLetters=[]; const letters=()=>serverLetters;
 const toast=msg=>{ $('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2500) };
 function seed(i){let n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}
-function makeBottle(i,x,y,real=false,index=0,zone="sea",originalReal=false){const b=document.createElement(real?'button':'div');b.className='bottle'+(real?' real':'')+(zone==='shore'?' shore':'');if(real){b.type='button';b.setAttribute('aria-label','Qirg‘oqdagi maktub '+(index+1));b.onclick=()=>showLetter(index)}else b.setAttribute('aria-hidden','true');const s=zone==='shore'?(real?39:31)+(seed(i+3)*5):((real||originalReal)?48+seed(i+3)*10:36+seed(i+3)*15);b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');b.style.setProperty('--size',s+'px');b.style.setProperty('--angle',(zone==='shore'?(-72+seed(i+4)*144):(-80+seed(i+4)*160))+'deg');b.style.setProperty('--tint',i%3===0?'sepia(.8) saturate(1.35) hue-rotate(355deg) brightness(.87)':'none');b.dataset.x=x;b.dataset.y=y;b.dataset.real=real?"1":"0";b.dataset.zone=zone;const pic=new Image();pic.src=sprite;pic.alt='';pic.draggable=false;b.appendChild(pic);if(real){const label=document.createElement('span');label.className='bottle-name';const name=letters()[index]?.name?.trim()||'Nomsiz';label.textContent=name;label.setAttribute('aria-hidden','true');b.appendChild(label);b.setAttribute('title',name)}$('bottles').appendChild(b)}
+const readIds=new Set();try{const saved=JSON.parse(localStorage.getItem('oceanus-opened-v1')||'[]');if(Array.isArray(saved))saved.slice(-2000).filter(x=>/^\d+$/.test(String(x))).forEach(x=>readIds.add(String(x)))}catch{}
+function markRead(id){id=String(id);readIds.add(id);try{localStorage.setItem('oceanus-opened-v1',JSON.stringify([...readIds].slice(-2000)))}catch{}for(const el of $('bottles').children)if(el.dataset.messageId===id){el.dataset.opened='1';el.setAttribute('aria-label',(el.dataset.name||'Maktub')+' — ochilgan')}}
+function makeBottle(i,x,y,real=false,index=0,zone="sea",originalReal=false,density=30){
+ const b=document.createElement(real?'button':'div');b.className='bottle'+(real?' real':'')+(zone==='shore'?' shore':'');const m=real?letters()[index]:null;
+ if(m){b.type='button';b.dataset.messageId=String(m.id);b.dataset.name=m.name;b.dataset.opened=readIds.has(String(m.id))?'1':'0';b.setAttribute('aria-label',m.name+' — '+(b.dataset.opened==='1'?'ochilgan':'ochilmagan'));b.onclick=()=>{const n=letters().findIndex(v=>String(v.id)===String(m.id));if(n>=0)showLetter(n)}}else b.setAttribute('aria-hidden','true');
+ const standard=zone==='shore'?(real?39:31)+(seed(i+3)*5):((real||originalReal)?48+seed(i+3)*10:36+seed(i+3)*15);
+ const dense=Math.sqrt(30/density),s=density>30?Math.max(20,Math.min(standard*dense,Math.sqrt(innerWidth*innerHeight*.49/density)*.72)):standard;
+ b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');b.style.setProperty('--size',s+'px');b.style.setProperty('--hit',Math.max(22,Math.min(44,s+4))+'px');b.style.setProperty('--angle',(zone==='shore'?(-72+seed(i+4)*144):(-80+seed(i+4)*160))+'deg');b.style.setProperty('--tint',i%3===0?'sepia(.8) saturate(1.35) hue-rotate(355deg) brightness(.87)':'none');b.dataset.x=x;b.dataset.y=y;b.dataset.real=real?"1":"0";b.dataset.zone=zone;b.dataset.dense=density>30?'1':'0';
+ const pic=new Image();pic.src=sprite;pic.alt='';pic.draggable=false;b.appendChild(pic);
+ if(m){const label=document.createElement('span');label.className='bottle-name';label.textContent=m.name.trim()||'Nomsiz';label.setAttribute('aria-hidden','true');b.appendChild(label);b.setAttribute('title',m.name)}
+ $('bottles').appendChild(b)
+}
 function layoutBottles(total, w=innerWidth,h=innerHeight){
   const count=Math.min(7,Math.max(0,total)), positions=[],rows=Math.ceil(count/2),spacing=Math.min(12,Math.max(9,6500/Math.max(h,1)));
   for(let i=0;i<count;i++){
@@ -70,14 +87,46 @@ function shoreLayout(total,w=innerWidth,h=innerHeight){
   }
   return positions;
 }
-function renderBottles(){
-  $('bottles').replaceChildren();
-  // The old sea group is untouched visually: fifteen original positions, independent of the database.
-  layoutBottles(2).forEach((p,i)=>makeBottle(p.real?100+i:i,p.x,p.y,false,-1,'sea',p.real));
-  shoreLayout(letters().length).forEach((p,i)=>makeBottle(300+i,p.x,p.y,p.real,p.index,'shore'));
+// Preserve the original 15 shore and 15 sea positions; add water slots only after all are full.
+function allSlots(total,w=innerWidth,h=innerHeight){
+ const shore=shoreLayout(15,w,h).sort((a,b)=>a.index-b.index).map(p=>({...p,zone:'shore'}));
+ const sea=layoutBottles(2,w,h).map(p=>({...p,zone:'sea',originalReal:p.real}));
+ const slots=[...shore,...sea],target=Math.max(30,Math.min(100,total));
+ if(target===30)return slots;
+ const candidates=Array.from({length:900},(_,i)=>({x:5+seed(i+4000)*79,y:13+seed(i+6000)*68,zone:'sea',gap:Infinity}));
+ const d=(a,b)=>((a.x-b.x)*w/100)**2+((a.y-b.y)*h/100)**2;
+ for(const p of candidates)for(const q of slots)p.gap=Math.min(p.gap,d(p,q));
+ while(slots.length<target){let best=0;for(let i=1;i<candidates.length;i++)if(candidates[i].gap>candidates[best].gap)best=i;const p=candidates.splice(best,1)[0];slots.push(p);for(const q of candidates)q.gap=Math.min(q.gap,d(q,p))}
+ return slots;
 }
-function showLetter(index){const a=letters();if(!a.length){toast(loaded?"Qirg‘oq hozircha bo‘sh.":"Maktublar hozircha yuklanmadi.");return}current=((index%a.length)+a.length)%a.length;const m=a[current];$('readName').textContent=m.name;$('readText').textContent=m.text;$('readDate').textContent=m.date;if(!$('readDialog').open)$('readDialog').showModal()}
-$('nextLetter').onclick=()=>showLetter(current+1);$('closeRead').onclick=()=>$('readDialog').close();$('write').onclick=()=>$('writeDialog').showModal();$('closeWrite').onclick=()=>$('writeDialog').close();
+function renderBottles(){
+ $('bottles').replaceChildren();const n=letters().length,slots=allSlots(n);
+ slots.forEach((p,i)=>{const index=n-1-i;makeBottle(i+(p.zone==='shore'?300:0),p.x,p.y,index>=0&&index<n,index,p.zone,p.originalReal,slots.length)});
+}
+let archiveRows=[],archiveCursor='start',archiveBusy=false,readingArchive=false,readingFromList=false,archiveMore=true;
+function showLetter(index,source=letters(),fromList=false){
+ if(!source.length){toast(loaded?"Maktub hozircha yo‘q.":"Maktublar hozircha yuklanmadi.");return}
+ readingArchive=source===archiveRows;readingFromList=fromList;current=((index%source.length)+source.length)%source.length;const m=source[current];markRead(m.id);
+ $('readName').textContent=m.name;$('readText').textContent=m.text;$('readDate').textContent=m.date;if(!$('readDialog').open)$('readDialog').showModal();openSocial(m.id)
+}
+$('nextLetter').onclick=()=>{const source=readingArchive?archiveRows:letters(),i=source.findIndex(m=>String(m.id)===String(activeLetterId));showLetter((i<0?current:i)+1,source,readingFromList)};
+$('closeRead').onclick=()=>{$('readDialog').close();if(readingFromList){renderLetterList(readingArchive);$('listDialog').showModal()}};
+$('write').onclick=()=>$('writeDialog').showModal();$('closeWrite').onclick=()=>$('writeDialog').close();
+let listArchive=false;
+function renderLetterList(archived){
+ listArchive=archived;$('listTitle').textContent=archived?'Maktublar arxivi':'Dengizdagi maktublar';const rows=archived?archiveRows:letters(),root=$('listRows');root.replaceChildren();
+ for(const [i,m] of rows.entries()){const btn=document.createElement('button');btn.type='button';btn.className='list-letter '+(readIds.has(String(m.id))?'opened':'unopened');btn.textContent=m.name+' · '+(readIds.has(String(m.id))?'Ochil­gan':'Ochilmagan');btn.onclick=()=>{$('listDialog').close();showLetter(i,rows,true)};root.appendChild(btn)}
+ $('listStatus').textContent=archived?(archiveBusy?'Yuklanmoqda…':rows.length?rows.length+' ta maktub':'Arxiv hozircha bo‘sh.'):(rows.length+' ta maktub');
+ $('archiveMore').hidden=!archived||!archiveMore;$('archiveMore').disabled=archiveBusy;
+}
+async function loadArchive(reset=false){
+ if(archiveBusy)return;if(reset){archiveRows=[];archiveCursor='start';archiveMore=true}if(!archiveMore)return;
+ archiveBusy=true;renderLetterList(true);const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
+ try{const response=await fetch(API_PATH,{credentials:'same-origin',cache:'no-store',signal:c.signal,headers:{'Accept':'application/json','X-Oceanus-Archive-Before':archiveCursor}});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(!Array.isArray(data.messages))throw Error('Noto‘g‘ri javob');for(const m of data.messages){if(!m||typeof m.name!=='string'||typeof m.text!=='string'||archiveRows.some(x=>String(x.id)===String(m.id)))continue;const d=new Date(m.created_at);archiveRows.push({id:m.id,name:m.name,text:m.text,date:Number.isNaN(+d)?'':d.toLocaleDateString('uz-UZ')})}archiveMore=typeof data.next==='string'&&/^\d+$/.test(data.next);if(archiveMore)archiveCursor=data.next;archiveBusy=false;if(listArchive)renderLetterList(true)}
+ catch(e){archiveBusy=false;if(listArchive){renderLetterList(true);$('listStatus').textContent='Arxiv yuklanmadi. Qayta urinib ko‘ring.'}}finally{clearTimeout(timer)}
+}
+$('menuArchive').onclick=()=>{$('menuDialog').close();$('listDialog').showModal();renderLetterList(true);loadArchive(true)};
+$('archiveMore').onclick=()=>loadArchive();$('closeList').onclick=()=>$('listDialog').close();
 function animateLetter(text){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   const scene=$('rollScene'),sheet=$('rollSheet');sheet.textContent=text.slice(0,125);
@@ -89,8 +138,8 @@ async function refreshLetters(quiet=false){
   try{
     const rows=await requestMessages();
     if(sequence!==loadSequence)return false;
-    serverLetters=rows; loaded=true; renderBottles();
-    $('dataStatus').textContent=rows.length?'Qirg‘oqda '+rows.length+' ta maktub.':'Qirg‘oq hozircha bo‘sh.';
+    serverLetters=rows.slice(0,100); loaded=true; renderBottles();
+    $('dataStatus').textContent=serverLetters.length?'Dengizda '+serverLetters.length+' ta maktub.':'Dengiz hozircha bo‘sh.';
     return true;
   }catch(e){
     if(sequence!==loadSequence)return false;
@@ -118,7 +167,53 @@ $('letterForm').onsubmit=async e=>{
     sending=false;$('sendLetter').disabled=false;$('sendLetter').textContent='Dengizga yuborish';
   }
 };
-$('menu').onclick=()=>$('menuDialog').showModal();$('closeMenu').onclick=()=>$('menuDialog').close();$('menuRead').onclick=()=>{$('menuDialog').close();showLetter(0)};
+$('menu').onclick=()=>$('menuDialog').showModal();$('closeMenu').onclick=()=>$('menuDialog').close();$('menuRead').onclick=()=>{$('menuDialog').close();renderLetterList(false);$('listDialog').showModal()};
+// The letter ID, never its on-screen slot, identifies every interaction.
+const reactionList=[['like','👍'],['love','❤️'],['smile','😊'],['wow','😮'],['clap','👏'],['star','⭐']];
+const giftList='🌹 💐 🌷 🌸 🌻 🌺 🪻 🪷 🌼 🍀 🌿 🌱 🪴 🌵 🌴 🌳 🍁 🍂 🍃 🦋 🐚 🪸 🐬 🐳 🐢 🐠 🐙 🦀 🐟 🐡 🐧 🐦 🕊️ 🐇 🐈 🐕 🦉 🦢 🦜 🐝 🧸 🎀 🎁 🎈 🎉 🎊 🎂 🧁 🍰 🍪 🍫 🍬 🍭 🍓 🍒 🍇 🍉 🍑 🍍 🥭 🍎 🍊 🍋 🥝 🫐 🍐 🥥 🍌 🍵 ☕ 🧃 🥛 🍯 🥨 🥐 🥞 🍦 🧇 🥧 🍩 ⭐ 🌟 ✨ 🌙 ☀️ 🌈 ☁️ ❄️ 💎 👑 🏆 🥇 🏅 🎨 🎵 🎻 🎹 📚 🪄 🕯️'.split(' ');
+let activeLetterId=null, socialRevision=0, socialBusy=false, socialReady=false, giftTarget=null, chosenGift=-1;
+const socialMake=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);return e};
+function safeCount(v){return Math.max(0,Number(v)||0)}
+async function socialAPI(id,data){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch('/api/interactions?id='+encodeURIComponent(id),{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',signal:c.signal,...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify({id,visitor:visitorToken,...data})}:{})});const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Server xatosi');return j}finally{clearTimeout(t)}
+}
+function socialControls(){
+ $('giftOpen').disabled=!socialReady||socialBusy||!visitorToken;$('commentSend').disabled=!socialReady||socialBusy;
+ for(const b of Array.from($('reactionButtons').children))b.disabled=b.dataset.retry==='1'?socialBusy:!socialReady||socialBusy||!visitorToken;
+}
+function openSocial(rawId){
+ activeLetterId=Number(rawId);socialRevision++;socialReady=false;chosenGift=-1;giftTarget=null;
+ if($('giftDialog').open)$('giftDialog').close();
+ $('reactionButtons').replaceChildren();$('letterComments').replaceChildren();$('receivedGifts').replaceChildren();
+ $('giftCount').textContent='';$('commentText').value='';$('interactionStatus').textContent='Muhokama yuklanmoqda…';
+ socialControls();if(Number.isSafeInteger(activeLetterId)&&activeLetterId>0)loadSocial(activeLetterId);else $('interactionStatus').textContent='Maktub ID raqami topilmadi.';
+}
+async function loadSocial(id){
+ const rev=++socialRevision;
+ try{
+  const d=await socialAPI(id);if(rev!==socialRevision||id!==activeLetterId)return false;
+  if(!Array.isArray(d.reactions)||!Array.isArray(d.gifts)||!Array.isArray(d.comments))throw Error('Noto‘g‘ri javob');
+  $('reactionButtons').replaceChildren();for(const [key,emoji] of reactionList){const n=safeCount(d.reactions.find(x=>x.reaction===key)?.count);const b=socialMake('button',emoji+' '+n);b.type='button';b.setAttribute('aria-label',key+' '+n);b.onclick=()=>saveSocial(id,{kind:'reaction',reaction:key});$('reactionButtons').appendChild(b)}
+  $('receivedGifts').replaceChildren();let total=0;for(const g of d.gifts){const count=safeCount(g.count);total+=count;const emoji=giftList[Number(g.gift_id)];if(emoji&&count)$('receivedGifts').appendChild(socialMake('span',emoji+' '+count))}
+  $('giftCount').textContent=total+' ta sovg‘a';
+  $('letterComments').replaceChildren();if(!d.comments.length)$('letterComments').appendChild(socialMake('p','Hali izoh yo‘q.'));
+  for(const entry of d.comments){const a=socialMake('article'),date=new Date(entry.created_at);a.appendChild(socialMake('strong',entry.name));a.appendChild(socialMake('p',entry.text));a.appendChild(socialMake('small',Number.isNaN(+date)?'':date.toLocaleString('uz-UZ')));$('letterComments').appendChild(a)}
+  socialReady=true;$('interactionStatus').textContent='';socialControls();return true;
+ }catch(e){if(rev===socialRevision&&id===activeLetterId){socialReady=false;$('interactionStatus').textContent='Muhokamani yuklab bo‘lmadi.';const retry=socialMake('button','Qayta urinish');retry.type='button';retry.dataset.retry='1';retry.onclick=()=>loadSocial(id);$('reactionButtons').replaceChildren();$('reactionButtons').appendChild(retry);$('giftOpen').disabled=true;$('commentSend').disabled=true;}return false}
+}
+async function saveSocial(id,data){
+ if(socialBusy||!socialReady||id!==activeLetterId||(data.kind!=='comment'&&!visitorToken))return false;
+ socialBusy=true;socialControls();$('interactionStatus').textContent='Saqlanmoqda…';
+ try{await socialAPI(id,data);if(id===activeLetterId){await loadSocial(id);toast('Saqlandi.')}return true}
+ catch(e){if(id===activeLetterId)$('interactionStatus').textContent=e.message||'Saqlash tasdiqlanmadi.';return false}
+ finally{socialBusy=false;socialControls()}
+}
+$('letterCommentForm').onsubmit=async e=>{e.preventDefault();const id=activeLetterId,name=$('commentName').value.trim(),text=$('commentText').value.trim();if(!name||!text)return;if(await saveSocial(id,{kind:'comment',name,text})&&id===activeLetterId)$('commentText').value=''};
+$('giftOpen').onclick=()=>{if(!socialReady||socialBusy)return;giftTarget=activeLetterId;chosenGift=-1;$('giftGrid').replaceChildren();$('giftStatus').textContent='';$('giftSend').disabled=true;giftList.forEach((emoji,i)=>{const b=socialMake('button',emoji);b.type='button';b.setAttribute('aria-label','Sovg‘a '+emoji);b.setAttribute('aria-pressed','false');b.onclick=()=>{chosenGift=i;Array.from($('giftGrid').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));$('giftSend').disabled=false};$('giftGrid').appendChild(b)});$('giftDialog').showModal()};
+$('giftCancel').onclick=()=>$('giftDialog').close();
+$('giftSend').onclick=async()=>{if(chosenGift<0||giftTarget!==activeLetterId)return;const id=giftTarget,gift=chosenGift;$('giftSend').disabled=true;if(await saveSocial(id,{kind:'gift',gift})){if($('giftDialog').open&&giftTarget===id)$('giftDialog').close()}else{$('giftStatus').textContent='Sovg‘a yuborilmadi. Qayta urinib ko‘ring.';$('giftSend').disabled=false}};
+
 renderBottles(); $('scene').classList.add('scene-ready'); refreshLetters(true);
 // One water field drives both the shader and the bottles.
 const canvas=$('sea');
@@ -138,6 +233,7 @@ function bottleMotion(t,cx,cy,w,h){
   let p=u,q=v;for(let i=0;i<2;i++){const f=waveOffset(p,q,t);p=u-f[0];q=v-f[1]}
   let dx=(p-u)/cx*w,dy=(q-v)/cy*h;
   let tilt=Math.sin(v*61+u*32-t*2)*4+Math.sin(v*25+u*18-t*.65)*2;
+  if(el.dataset.dense==='1'){dx=Math.max(-4,Math.min(4,dx));dy=Math.max(-4,Math.min(4,dy));}
   if(el.dataset.zone==='shore'){
     // A passing crest makes a readable message bottle bob in place.
     const crest=Math.max(0,Math.sin(v*61+u*32-t*2))**2;

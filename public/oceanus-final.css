@@ -25,3 +25,34 @@
 .menu-list a{font:inherit;text-decoration:none;display:block}
 footer a{color:inherit;text-decoration:none}
 .menu-list a:focus-visible,footer a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* The social controls belong to the currently opened letter. */
+.letter-social{margin:18px 0;border-top:1px solid #d5efea50;padding-top:12px}
+.letter-social h3{margin:18px 0 10px;font:normal 23px Georgia,serif}
+.letter-social button,.gift-grid button{background:#144f5c;color:#fff;border:1px solid #a9d8d388;border-radius:10px;padding:8px 11px;cursor:pointer}
+.reaction-buttons,.received-gifts{display:flex;flex-wrap:wrap;gap:7px;min-height:12px}
+.reaction-buttons button{font:16px system-ui}
+.gift-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0 8px}
+.gift-bar span,.received-gifts{font-size:14px;color:#d4ede8}
+#letterComments{max-height:270px;overflow:auto;overscroll-behavior:contain}
+#letterComments article{padding:10px 12px;border-bottom:1px solid #d5efea30;overflow-wrap:anywhere}
+#letterComments p{margin:5px 0;white-space:pre-wrap}
+#letterComments small{margin:4px 0}
+#letterCommentForm{margin-top:14px}
+#letterCommentForm textarea{min-height:90px}
+#interactionStatus,#giftStatus{font-size:13px;color:#d8e6e2;margin:5px 0 10px}
+.gift-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-height:42dvh;overflow:auto}
+.gift-grid button{font-size:23px;padding:7px 0}
+.gift-grid button[aria-pressed=true]{background:#e8c879;color:#092f38;outline:2px solid #e8c879}
+.letter-social button:disabled,.gift-grid button:disabled{opacity:.5;cursor:default}
+
+/* Read status is personal to this browser, and only the ink changes. */
+.bottle.real .bottle-name{color:#006521}
+.bottle.real[data-opened="1"] .bottle-name{color:#c00014}
+.bottle.real:after{display:none}
+.bottle.real[data-dense="1"]{min-width:0;min-height:0;width:var(--size);height:calc(var(--size)*.53)}
+.bottle.real[data-dense="1"]::before{content:"";position:absolute;inset:calc((var(--size) * .53 - var(--hit)) / 2) calc((var(--size) - var(--hit)) / 2);pointer-events:auto}
+.bottle.real[data-dense="1"] .bottle-name{font-size:clamp(4px,calc(var(--size)*.14),6px)}
+.letter-list{display:grid;gap:7px;max-height:52dvh;overflow-y:auto;padding:3px}
+.letter-list button{border:1px solid #79a7a5;border-radius:8px;background:#082c36;text-align:left;padding:10px;overflow-wrap:anywhere;min-height:44px}
+.letter-list .unopened{color:#9df2a5}.letter-list .opened{color:#ffaaa9}

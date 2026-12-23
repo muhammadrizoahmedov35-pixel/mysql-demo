@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {adapt} from '../lib/netlify-adapter.js';
 import {createHandler} from '../api/messages.js';
 test('Netlify GET wraps the same parameterized 50-message handler',async()=>{
- const route=adapt(createHandler(()=>({execute:async (sql,args)=>{assert.deepEqual(args,[50]);return [[{id:1,name:'Mehmon',text:'Salom',created_at:'2026-12-23 00:00:00'}]]}})));
+ const route=adapt(createHandler(()=>({execute:async (sql,args)=>{assert.deepEqual(args,[]);return [[{id:1,name:'Mehmon',text:'Salom',created_at:'2026-12-23 00:00:00'}]]}})));
  const r=await route(new Request('https://example.netlify.app/api/messages'));
  assert.equal(r.status,200);assert.equal((await r.json())[0].name,'Mehmon');assert.equal(r.headers.get('cache-control'),'no-store')
 });

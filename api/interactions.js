@@ -31,7 +31,7 @@ return async (req,res)=>{
       return res.status(201).json({ok:true});
     }
     const [r]=await db.execute('SELECT reaction, COUNT(*) AS count FROM reactions WHERE message_id = ? GROUP BY reaction',[id]);
-    const [c]=await db.execute('SELECT id,name,text,created_at FROM comments WHERE message_id = ? ORDER BY id DESC LIMIT ?',[id,50]);
+    const [c]=await db.execute('SELECT id,name,text,created_at FROM comments WHERE message_id = ? ORDER BY id DESC LIMIT 50',[id]);
     const [g]=await db.execute('SELECT gift_id, COUNT(*) AS count FROM gifts WHERE message_id = ? GROUP BY gift_id',[id]);
     return res.status(200).json({reactions:r,comments:c.map(x=>({...x,created_at:String(x.created_at).replace(' ','T')+'Z'})),gifts:g});
   }catch(e){console.error('[Oceanus] interactions',e?.code||'DB_ERROR');return res.status(503).json({error:'Xizmat vaqtincha ishlamayapti.'})}

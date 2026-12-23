@@ -11,7 +11,7 @@ const run=async (method,body,execute,headers={'content-type':'application/json'}
 };
 test('GET has fixed limit, parameter and UTC time',async()=>{
   const r=await run('GET',null,async(sql,args)=>{
-    assert.match(sql,/ORDER BY id DESC LIMIT \?/);assert.deepEqual(args,[50]);
+    assert.match(sql,/ORDER BY id DESC LIMIT 50/);assert.deepEqual(args,[]);
     return [[{id:7,name:'Mehmon',text:'Salom',created_at:'2026-12-23 09:00:00'}]];
   });
   assert.equal(r.code,200);assert.equal(r.body[0].created_at,'2026-12-23T09:00:00Z');

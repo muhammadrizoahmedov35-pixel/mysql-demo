@@ -21,7 +21,7 @@ export function getPool() {
   return pool;
 }
 
-const GET_SQL = 'SELECT id, name, text, created_at FROM messages ORDER BY id DESC LIMIT ?';
+const GET_SQL = 'SELECT id, name, text, created_at FROM messages ORDER BY id DESC LIMIT 50';
 const POST_SQL = 'INSERT INTO messages (name, text, created_at) VALUES (?, ?, UTC_TIMESTAMP())';
 const count = s => Array.from(s).length;
 const hasControl = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
@@ -55,7 +55,7 @@ export function createHandler(poolProvider = getPool) {
     }
     try {
       if (req.method === 'GET') {
-        const [rows] = await poolProvider().execute(GET_SQL, [50]);
+        const [rows] = await poolProvider().execute(GET_SQL, []);
         return res.status(200).json(rows.map(({id,name,text,created_at})=>({
           id,name,text,created_at:utcDate(created_at)
         })));

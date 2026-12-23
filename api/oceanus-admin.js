@@ -15,8 +15,8 @@ return async(req,res)=>{
   if(!await authorize(req))return res.status(403).json({error:'Admin ruxsati kerak'});
   const db=pool();
   if(req.method==='GET'){
-   const [messages]=await db.execute('SELECT id,name,text,created_at FROM messages ORDER BY id DESC LIMIT ?',[200]);
-   const [comments]=await db.execute('SELECT id,message_id,name,text,created_at FROM comments ORDER BY id DESC LIMIT ?',[200]);
+   const [messages]=await db.execute('SELECT id,name,text,created_at FROM messages ORDER BY id DESC LIMIT 200',[]);
+   const [comments]=await db.execute('SELECT id,message_id,name,text,created_at FROM comments ORDER BY id DESC LIMIT 200',[]);
    return res.status(200).json({messages,comments});
   }
   const id=Number(req.body?.id), action=req.body?.action;

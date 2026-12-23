@@ -10,3 +10,7 @@
 #dataStatus{margin-top:16px}
 
 .bottle.shore.real:after{display:none}.bottle.shore{z-index:3}.bottle.shore.real{min-width:44px;min-height:44px}.bottle.shore.real img{filter:var(--tint) brightness(1.10)}body:has(iframe[title="Netlify Drawer"]) .ui{padding-bottom:max(74px,calc(env(safe-area-inset-bottom) + 52px))}
+
+/* Only real message bottles have a red author name. Original bottle image stays unchanged. */
+.bottle-name{position:absolute;right:4px;bottom:calc(50% + 15px);max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ff4545;font:700 12px/1.15 system-ui,sans-serif;letter-spacing:.1px;text-shadow:0 1px 2px #fff5e0,0 0 3px #fff5e0,0 2px 6px #071e24;pointer-events:none;z-index:5}
+@media(max-width:360px){.bottle-name{font-size:11px;max-width:94px}}
